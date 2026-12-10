@@ -198,19 +198,19 @@
 
       
       if (colTmin && colTmin!=''){
-        Tn = filteredDates.map((e) => {
+        Tn = filteredDates.map((e:any) => {
           const tmin = parseFloat(e[colTmin]) || -99;
           return tmin
         });
       }
       if (colTmax && colTmax!=''){
-        Tx = filteredDates.map((e) => {
+        Tx = filteredDates.map((e:any) => {
           const tmax = parseFloat(e[colTmax]) || -99;
           return tmax
         });
       }
       if (colPrec && colPrec!==''){
-        Prec = filteredDates.map((e) => {
+        Prec = filteredDates.map((e:any) => {
           const pcp = parseFloat(e[colPrec]) || -99;
           return pcp
         });
@@ -228,13 +228,13 @@
       }
 
       // Estimate Average Temperature
-      const Ta = filteredDates.map((e, index) => {
+      const Ta = filteredDates.map((e:any, index:any) => {
         const tn = parseFloat(dataForGDD[colTmin][index]);
         const tx = parseFloat(dataForGDD[colTmax][index]);
         return (tx + tn) / 2;
 
       });
-      dataForGDD = {...dataForGDD, ...{"Ta": Ta.map(num => Number(num.toFixed(2)))}};
+      dataForGDD = {...dataForGDD, ...{"Ta": Ta.map((num:any) => Number(num.toFixed(2)))}};
       // console.log("Ta", Ta, dataForGDD);
 
       const dataGDD = await estimate_GDD(dataForGDD);
@@ -242,7 +242,7 @@
         // Estimate Accumulate GDD 
         const dataAccGDD = await calculateCumulativeGDD(dataGDD);
         const roundedDataGDD = dataGDD.map(num => Number(num.toFixed(2)));
-        const roundedDataAccGDD = dataAccGDD.map(num => Number(num.toFixed(2)));
+        const roundedDataAccGDD = dataAccGDD.map((num:any) => Number(num.toFixed(2)));
 
         dataForGDD = {...dataForGDD, ...{"GDD": roundedDataGDD},  ...{"accGDD": roundedDataAccGDD}}
         // console.log("dataForGDD --->", dataForGDD);
@@ -262,7 +262,7 @@
     
   }
 
-  async function estimate_GDD(data){
+  async function estimate_GDD(data:any){
     // console.log(data)
     let dataGDD = [];
     if (data){
@@ -352,6 +352,8 @@
       <TabCoords 
         Latitude={localLatitude} 
         Longitude={localLongitude} 
+        startDateString={localStartDate}
+        endDateString={localEndDate}
         showCoordsList={localshowCoordsList} 
         selectedCrop={localselectedCropPest}
         selectedNurserySite={localselectedNurserySite}
@@ -401,7 +403,7 @@
           </NativeSelect.Root>
           </div>
           <div class="flex flex-row justify-content gap-2 m-2 align-middle">
-            <label class="text-[0.85rem] text-gray-500 dark:text-white-500" for="coltmax">{$t("weatherstation.label_coltmin")}:</label>
+            <label class="text-[0.85rem] text-gray-500 dark:text-white-500" for="coltmax">{$t("weatherstation.label_coltmax")}:</label>
             <NativeSelect.Root id="coltmax" aria-label="Choose TMax column" bind:value={colTmax} class="">
               {#each colheaders as header (header)}
                   <NativeSelect.Option value={header}>{header}</NativeSelect.Option>

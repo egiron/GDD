@@ -164,6 +164,108 @@ export async function era5_getData(lat:number, lng:number, units:string='C', sta
     return dataFormatted
 }
 
+// Get data from group
+export async function get_era5_raw(lat:number, lng:number, units:string='C', startDate:string, endDate:string) {
+    if (lat===undefined || lng===undefined) return;
+    if (startDate===undefined || endDate===undefined) return;
+    let group;
+    if ((GROUP_ERA5===null) || (GROUP_ERA5===undefined)){
+        group = await CDS_EAR5_getMeta();
+    } else {
+        group = GROUP_ERA5;
+    }
+    const ta = await zarr.open(group.resolve("/Temperature_Air_2m_Mean_24h"), { kind: "array" });
+    const tn = await zarr.open(group.resolve("/Temperature_Air_2m_Min_24h"), { kind: "array" });
+    const tx = await zarr.open(group.resolve("/Temperature_Air_2m_Max_24h"), { kind: "array" });
+    const pcp = await zarr.open(group.resolve("/Precipitation_Flux"), { kind: "array" });
+    const srad = await zarr.open(group.resolve("/Solar_Radiation_Flux"), { kind: "array" });
+    const wind = await zarr.open(group.resolve("/Wind_Speed_10m_Mean_24h"), { kind: "array" });
+
+    const ts = await zarr.open(group.resolve("/time"), { kind: "array" });
+    const lats = await zarr.open(group.resolve("/latitude"), { kind: "array" });
+    const lons = await zarr.open(group.resolve("/longitude"), { kind: "array" });
+    // Convert your dates into array coordinate indices
+    const startIndex = dateToEra5Index(new Date(startDate));
+    const endIndex = dateToEra5Index(new Date(endDate)) + 1; // +1 to make the end boundary inclusive
+    const timeSlice =  zarr.slice(startIndex, endIndex);
+    // const indices = await getLatLonIndices(group, 3.4372, -76.5225);
+    const arr_Latitudes = await zarr.get(lats);//, [timeSlice]);
+    const arr_Longitudes = await zarr.get(lons);//, [timeSlice]);
+    const latIndex = findNearestIndex(arr_Latitudes?.data, lat);
+    const lonIndex = findNearestIndex(arr_Longitudes?.data, lng);
+    // console.log("New Coords Indices: ",latIndex, lonIndex);
+
+    // Fetch a single timestep (index 0) across all lat/lon
+    // let { data } = await zarr.get(t2m, [0, null, null]);
+    // Get daily data for the specific point
+    const arr_Ta = await zarr.get(ta, [timeSlice, latIndex, lonIndex]);
+    const arr_Tn = await zarr.get(tn, [timeSlice, latIndex, lonIndex]);
+    const arr_Tx = await zarr.get(tx, [timeSlice, latIndex, lonIndex]);
+    const arr_Prec = await zarr.get(pcp, [timeSlice, latIndex, lonIndex]);
+    const arr_Srad = await zarr.get(srad, [timeSlice, latIndex, lonIndex]);
+    const arr_Wind = await zarr.get(wind, [timeSlice, latIndex, lonIndex]);
+    const arr_Times = await zarr.get(ts, [timeSlice]);
+
+    // ------------------------------
+    // Convert units and formats
+    // ------------------------------
+    // Convert array of times indices to DateTime
+    const dates = getDateRange(startDate, arr_Times.data?.length);
+    // Format as YYYY-MM-DD for readability
+    // console.log(dates.map(d => d.toISOString().split('T')[0]));
+    let Ta = [];
+    let Tn = [];
+    let Tx = [];
+    let Srad = [];
+    if (units=="C"){
+        // Convert Kelvin to Celsius
+        if (arr_Ta && arr_Ta.data.length>0){
+            Ta = arr_Ta.data.map(temperature_K_to_celsius);
+        }
+        if (arr_Tn && arr_Tn.data.length>0){
+            Tn = arr_Tn.data.map(temperature_K_to_celsius);
+        }
+        if (arr_Tx && arr_Tx.data.length>0){
+            Tx = arr_Tx.data.map(temperature_K_to_celsius);
+        }
+        if (arr_Srad && arr_Srad.data.length>0){
+            Srad = arr_Srad.data.map(solrad_to_MJ);
+        }
+    } else if (units=="F"){
+        // Convert Kelvin to Fahrenheit
+        if (arr_Ta && arr_Ta.data.length>0){
+            Ta = arr_Ta.data.map((num:number) => (num - 273.15) * 9/5 + 32);
+        }
+        if (arr_Tn && arr_Tn.data.length>0){
+            Tn = arr_Tn.data.map((num:number) => (num - 273.15) * 9/5 + 32);
+        }
+        if (arr_Tx && arr_Tx.data.length>0){
+            Tx = arr_Tx.data.map((num:number) => (num - 273.15) * 9/5 + 32);
+        }
+    }
+    // Estimate Average Temperature if not exists
+    if (Ta.length<=0){
+        Ta = await estimate_AvgTemperature(dates, Tn, Tx);
+    }
+    // Convert into the GDDRow format
+    const dataFormatted = [];
+    for (let i = 0; i < dates.length; i++) {
+        dataFormatted.push(
+            {
+                "timestamp": dates[i].toISOString().split('T')[0],
+                "Prec": +formatter.format(+arr_Prec?.data[i]), // || -99,
+                "Tn": +formatter.format(+Tn[i]), // || -99,
+                "Ta": +formatter.format(+Ta[i]), // || -99,
+                "Tx": +formatter.format(+Tx[i]), // || -99,
+                "Srad": +formatter.format(+Srad[i]), // || -99,
+                "Wind": +formatter.format(+arr_Wind?.data[i]), // || -99,
+            }
+        );
+    }
+    
+    return dataFormatted
+}
+
 async function calculate_GDD(dates:Date[]|[], Tn:number[], Tx:number[], Tbase=0, Tcutoff=null) {
     const dataGDD = [];
     const dataAccGDD = [];

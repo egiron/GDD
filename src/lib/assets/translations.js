@@ -19,12 +19,12 @@ export default {
     "settings.start_date": "Start Date",
     "settings.end_date": "End Date",
     "settings.error_date_range_message" : "Growing season too long",
-    "settings.crop_threshold_temperature": "Crop's threshold temperature",
+    "settings.crop_threshold_temperature": "Crop's temperature threshold",
     "settings.units": "Units",
     "settings.crop": "Crop",
     "settings.insects_and_diseases": "Insects and Diseases",
     "settings.optional": "Optional",
-    "settings.crop_desc": "Select a crop/insect/disease to automatically setup the threshold temperatures",
+    "settings.crop_desc": "Select a crop/insect/disease to automatically setup the temperatures threshold",
     "settings.crop_maturity": "Crop Maturity",
     "settings.crop_maturity_gdd": "Maturity GDD",
     "settings.crop_daystomaturity": "Days to Maturity",
@@ -104,6 +104,13 @@ export default {
 		"settings.pests_cabbage_maggot": "Cabbage maggot",
 		"settings.pests_apple_scab": "Apple scab",
     "settings.pests_other": "Other",
+
+    "uploadCoordFile.label": "Optionally: Upload a file containing a list of geographic coordinates (latitude,longitude)  separated by commas, each point on a separate line to obtain two years of daily weather data",
+    "uploadCoordFile.label_select_csv": "Select a CSV File",
+    "uploadCoordFile.label_selected_file": "Selected file",
+    "uploadCoordFile.label_example_file": "Example",
+    "uploadCoordFile.label_processCoords":"Download weather data",
+    "uploadCoordFile.label_processing_request_coords": "Processing request...",
 
     "weatherstation.label": "Upload your own station daily data",
     "weatherstation.label_select_csv": "Select a CSV File",
@@ -231,6 +238,13 @@ export default {
 		"settings.pests_apple_scab": "Moteado del manzano",
     "settings.pests_other": "Otro",
 
+    "uploadCoordFile.label": "Opcional: sube un archivo que contenga una lista de coordenadas geográficas (latitud, longitud) separadas por comas, con cada punto en una línea distinta, para obtener datos meteorológicos diarios correspondientes a dos años",
+    "uploadCoordFile.label_select_csv": "Seleccionar un archivo CSV",
+    "uploadCoordFile.label_selected_file": "Archivo seleccionado",
+    "uploadCoordFile.label_example_file": "Ejemplo",
+    "uploadCoordFile.label_processCoords":"Descargar datos de clima",
+    "uploadCoordFile.label_processing_request_coords": "Procesando solicitud...",
+
     "weatherstation.label": "Sube los datos diarios de tu propia estación",
     "weatherstation.label_select_csv": "Seleccionar un archivo CSV",
     "weatherstation.label_selected_file": "Archivo seleccionado",
@@ -357,6 +371,14 @@ export default {
 		"settings.pests_apple_scab": "Tavelure du pommier",
     "settings.pests_other": "Autre",
 
+
+    "uploadCoordFile.label": "Facultatif : importez un fichier contenant une liste de coordonnées géographiques (latitude, longitude) séparées par des virgules, chaque point figurant sur une ligne distincte, afin d'obtenir deux années de données météorologiques quotidiennes",
+    "uploadCoordFile.label_select_csv": "Sélectionnez un fichier CSV",
+    "uploadCoordFile.label_selected_file": "Fichier sélectionné",
+    "uploadCoordFile.label_example_file": "Exemple",
+    "uploadCoordFile.label_processCoords":"Télécharger des données météorologiques",
+    "uploadCoordFile.label_processing_request_coords": "Traitement de la demande...",
+
     "weatherstation.label": "Téléversez les données quotidiennes de votre propre station",
     "weatherstation.label_select_csv": "Sélectionnez un fichier CSV",
     "weatherstation.label_selected_file": "Fichier sélectionné",
@@ -482,6 +504,14 @@ export default {
 		"settings.pests_apple_scab": "Sarna da macieira",
     "settings.pests_other": "Outro",
 
+
+    "uploadCoordFile.label": "Optionally: Opcionalmente: envie um arquivo contendo uma lista de coordenadas geográficas (latitude, longitude) separadas por vírgulas, com cada ponto em uma linha separada, para obter dados meteorológicos diários referentes a dois anos",
+    "uploadCoordFile.label_select_csv": "Selecione um arquivo CSV",
+    "uploadCoordFile.label_selected_file": "Arquivo selecionado",
+    "uploadCoordFile.label_example_file": "Exemplo",
+    "uploadCoordFile.label_processCoords":"Baixar dados meteorológicos",
+    "uploadCoordFile.label_processing_request_coords": "Processando solicitação...",
+
     "weatherstation.label": "Envie os dados diários da sua própria estação",
     "weatherstation.label_select_csv": "Selecione um arquivo CSV",
     "weatherstation.label_selected_file": "Arquivo selecionado",
@@ -605,6 +635,15 @@ export default {
 		"settings.pests_cabbage_maggot": "Mosca del cavolo",
 		"settings.pests_apple_scab": "Ticchiolatura del melo",
     "settings.pests_other": "Altro",
+
+
+    "uploadCoordFile.label": "Opzionale: carica un file contenente un elenco di coordinate geografiche (latitudine, longitudine) separate da virgole, con ogni punto su una riga distinta, per ottenere dati meteorologici giornalieri relativi a due anni",
+    "uploadCoordFile.label_select_csv": "Seleziona un file CSV",
+    "uploadCoordFile.label_selected_file": "File selezionato",
+    "uploadCoordFile.label_example_file": "Esempio",
+    "uploadCoordFile.label_processCoords":"Scarica i dati meteorologici",
+    "uploadCoordFile.label_processing_request_coords": "Elaborazione della richiesta...",
+
 
     "weatherstation.label": "Carica i dati giornalieri della tua stazione",
     "weatherstation.label_select_csv": "Seleziona un file CSV",
@@ -731,6 +770,13 @@ export default {
 		"settings.pests_apple_scab": "Apfelschorf",
     "settings.pests_other": "Sonstige",
 
+    "uploadCoordFile.label": "Optional: Laden Sie eine Datei hoch, die eine Liste geografischer Koordinaten (Breitengrad, Längengrad) enthält – durch Kommata getrennt und jeweils ein Punkt pro Zeile –, um tägliche Wetterdaten für einen Zeitraum von zwei Jahren zu erhalten",
+    "uploadCoordFile.label_select_csv": "Wählen Sie eine CSV-Datei aus.",
+    "uploadCoordFile.label_selected_file": "Ausgewählte Datei",
+    "uploadCoordFile.label_example_file": "Beispiel",
+    "uploadCoordFile.label_processCoords":"Wetterdaten herunterladen",
+    "uploadCoordFile.label_processing_request_coords": "Anfrage wird bearbeitet...",
+
     "weatherstation.label": "Laden Sie Ihre eigenen täglichen Stationsdaten hoch",
     "weatherstation.label_select_csv": "Wählen Sie eine CSV-Datei aus.",
     "weatherstation.label_selected_file": "Ausgewählte Datei",
@@ -856,6 +902,15 @@ export default {
 		"settings.pests_cabbage_maggot": "甘藍根蠅",
 		"settings.pests_apple_scab": "蘋果黑星病",
     "settings.pests_other": "其他",
+
+
+    "uploadCoordFile.label": "選填：上傳一份檔案，內含以逗號分隔的地理座標（緯度、經度）清單（每個座標點佔一行），即可取得兩年的每日天氣資料",
+    "uploadCoordFile.label_select_csv": "選擇 CSV 文件",
+    "uploadCoordFile.label_selected_file": "選定文件",
+    "uploadCoordFile.label_example_file": "範例",
+    "uploadCoordFile.label_processCoords":"下載天氣資料",
+    "uploadCoordFile.label_processing_request_coords": "正在處理請求...",
+
 
     "weatherstation.label": "上傳您自己的氣象站日資料",
     "weatherstation.label_select_csv": "選擇 CSV 文件",
