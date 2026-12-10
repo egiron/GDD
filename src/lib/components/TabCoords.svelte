@@ -93,13 +93,6 @@
         };
     });
 
-    // async function getERA5Data(lat:number, lng:number, units="C", startDate:any, endDate:any){
-    //     const era5data = await era5_getData(lat, lng, units, startDate, endDate);
-    //     if (era5data){
-    //         console.log(era5data);
-    //     }
-    // }
-
     // Process list of coords
     async function handleFileUpload(event:Event) {
         const file = event.target?.files[0];
@@ -153,19 +146,15 @@
         }
     }
 
-    async function fetchAllICoords(parsedData, localStartDate, localEndDate) {
+    async function fetchAllICoords(parsedData:any, localStartDate:string, localEndDate:string) {
         // .map returns an array of Promises; Promise.all resolves them in parallel
         return Promise.all(
             parsedData.map(async (e:any, index:number) => {
                 const lat = parseFloat(e["latitude"]) || null;
                 const lon = parseFloat(e["longitude"]) || null;
                 if (lat!==null && lat!==lon ){
-                    // const res = await fetch(`https://typicode.com{id}`);
-                    // return res.json();
                     const res = await get_era5_raw(lat, lon, 'C', localStartDate, localEndDate);
-                    // console.log("Results using zarrita API:", results);
                     if (res && res.length>0){
-                        // console.log("Results API:", res);
                         return { "lat":lat,  "lon":lon, "data": res };
                     }
                     return {"lat":lat,  "lon":lon, "data": {}}
@@ -176,25 +165,8 @@
 
   
     async function processCoordsFile(){
-        // console.log("processCoordsFile ->",parsedData);
         let result = false;
-        // let coords = [];
-        // let pnts_era5dataset = [];
-        // let lats = [];
-        // let lons = [];
-        // if (parsedData && parsedData?.length>0){
-        //     lats = parsedData.map((e:any, index:number) => {
-        //         const lat = parseFloat(e["latitude"]) || null;
-        //         return lat
-        //     });
-        //     lons = parsedData.map((e:any, index:number) => {
-        //         const lon = parseFloat(e["longitude"]) || null;
-        //         return lon
-        //     });
-        // }
-
         // Filter parsedData between dates
-        // console.log("localStartDate ->", localStartDate, "localEndDate ->", localEndDate);
         // const startDate = new Date(localStartDate).getTime();
         let startYr = new Date(localStartDate).getFullYear();
         let endYr = new Date(localEndDate).getFullYear();
@@ -205,14 +177,12 @@
         } else if ((endYr - startYr)>=MAX_COUNT_YEAR){
             startYr = endYr - MAX_COUNT_YEAR;
         }
-        // console.log("startYr ->", startYr, "endYr ->", endYr);
         let startDate = startYr+"-01-01";
         let endDate = endYr+"-12-31";
         // Process each pair of coordinates in parallel
         if (parsedData && parsedData?.length>0){
             try {
                 let itemsPromise = await fetchAllICoords(parsedData, startDate, endDate);
-                // console.log("itemsPromise ->", itemsPromise);
                 exportDataPointsToCsv(itemsPromise, startYr, endYr);
                 result = true;
             } catch (error) {
@@ -221,80 +191,13 @@
             }
         }
 
-        // Process each pair of coordinates
-        // if (parsedData && parsedData?.length>0){
-        //     parsedData.map(async (e:any, index:number) => {
-        //         const lat = parseFloat(e["latitude"]) || null;
-        //         const lon = parseFloat(e["longitude"]) || null;
-        //         if (lat!==null && lat!==lon ){
-        //             console.log("Pair of Coords:", lat, lon);
-        //             coords.push({"lat":lat, "lon":lon});
-
-        //             try {
-        //                 // const res = await getERA5Data(lat, lon, units, localStartDate, localEndDate);
-        //                 // const res = await era5_getData(lat, lon, units, localStartDate, localEndDate, gddThreshold, maxTemperatureThreshold);
-        //                 const res = await get_era5_raw(lat, lon, 'C', localStartDate, localEndDate);
-                    
-        //                 // console.log("Results using zarrita API:", results);
-        //                 if (res && res.length>0){
-        //                     console.log("Results using zarrita API:", res);
-        //                     pnts_era5dataset.push({
-        //                         "lat":lat, 
-        //                         "lon":lon,
-        //                         "data": res
-        //                     });
-        //                 }
-                        
-        //             } catch (error) {
-        //                 errorMessage = $t("app.failmsg"); //'Failed to connect to backend.';
-        //                 console.error(error);
-        //             }
-                    
-        //         }
-        //         // return lat
-        //     });
-
-        //     // Update last point 
-        //     localLatitude = coords[0]["lat"];
-        //     localLongitude = coords[0]["lon"];
-        //     localNurserySite = '';
-        //     updateSettings();
-            
-        //     result = true;
-        //     console.log("pnts_era5dataset ->", pnts_era5dataset);
-        //     return await pnts_era5dataset
-        // }
-
-        
-        // const filteredDates = parsedData.filter((d, index) => {
-        //     const t = new Date(d[colDate]).getTime();
-        //     return t >= startDate && t <= endDate;
-        // }); 
-        // console.log(filteredDates);
-        // dates = filteredDates.map((e, index) => {
-        //   const ts = new Date(e[colDate]);
-        //   let f_ts = new Date(ts.getTime() - ts.getTimezoneOffset() * 60000).toISOString().split('T')[0]
-        //   f_ts = f_ts || '';
-        //   return f_ts; //(ts.getTime() >= startDate && ts.getTime() <= endDate) ? f_ts : ''
-        // });
-        
-        
-
-        // let dataForGDD = {
-        //     "dates": dates, 
-        //     "Lat":lats, 
-        //     "Lng":lons, 
-        // }
         return result
     }
 
     function exportDataPointsToCsv(data:any, startYr:number, endYr:number) {
         if (data.length === 0) return;
-        // console.log("data ->", data);
         const headers = Object.keys(data[0].data[0]);
-        // console.log("headers ->", headers);
         // Map rows to comma-separated strings
-        // let rows: any[] = [];
         const rows = data.map((obj:any) => {
             // console.log("obj ->", obj, obj.data);
             const lat = obj["lat"];
@@ -315,19 +218,16 @@
 
         // Flattens one level deep
         const rows_flattened = rows.flat();
-        // console.log("rows ->", rows);
         // Combine headers and rows with newlines
         headers.push("Lat");
         headers.push("Lng");
         const csvContent = [headers.join(','), ...rows_flattened].join('\n');
-        // console.log("csvContent ->", csvContent);
         // Create a Blob and trigger download
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         
         const link = document.createElement('a');
         link.setAttribute('href', url);
-        // link.setAttribute('download', `weatherPnt_data_${latitude}_${longitude}.csv`);
         const fname = files ? files[0]?.name : '';
         link.setAttribute('download', `${fname}_weatherPnts_data_${startYr}_${endYr}.csv`);
         document.body.appendChild(link);
